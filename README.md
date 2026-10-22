@@ -1,7 +1,5 @@
 # Cocina Capital — proyecto integrado
 
-Proyecto Android de Kotlin + Jetpack Compose + Material 3 + MVVM para el caso de intermediación gastronómica.
-
 ## Módulos integrados
 - **Restaurantes:** alta, validación, catálogo, búsqueda, filtro por promociones y eliminación.
 - **Platos:** alta, validación, catálogo, disponibilidad y eliminación.
