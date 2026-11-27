@@ -1,3 +1,4 @@
+
 package com.example.inter
 
 import android.os.Bundle
@@ -42,6 +43,9 @@ import com.example.inter.repository.PlatoRepository
 import com.example.inter.repository.RestauranteRepository
 import com.example.inter.repository.UsuarioRepository
 import com.example.inter.ui.theme.InterTheme
+import com.example.inter.view.LoginScreen
+import com.example.inter.view.RecuperarContrasenaScreen
+import com.example.inter.view.RegistroScreen
 import com.example.inter.view.PerfilScreen
 import com.example.inter.view.PlatoScreen
 import com.example.inter.view.RestaurantesScreen
@@ -59,76 +63,207 @@ private enum class Seccion(val titulo: String) {
     RECURSOS("Recursos")
 }
 
+private enum class PantallaAcceso {
+    LOGIN,
+    REGISTRO,
+    RECUPERAR,
+    APP
+}
+
 @OptIn(ExperimentalMaterial3Api::class)
 class MainActivity : ComponentActivity() {
+
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         enableEdgeToEdge()
+
         setContent {
             InterTheme {
-                val db = remember { AppDatabase.getDatabase(applicationContext) }
+
+                val db = remember {
+                    AppDatabase.getDatabase(applicationContext)
+                }
+
                 val restauranteVM: RestauranteViewModel = viewModel(
-                    factory = RestauranteViewModelFactory(RestauranteRepository(db.restauranteDao()))
+                    factory = RestauranteViewModelFactory(
+                        RestauranteRepository(db.restauranteDao())
+                    )
                 )
+
                 val platoVM: PlatoViewModel = viewModel(
-                    factory = PlatoViewModelFactory(PlatoRepository(db.platoDao()))
+                    factory = PlatoViewModelFactory(
+                        PlatoRepository(db.platoDao())
+                    )
                 )
+
                 val usuarioVM: UsuarioViewModel = viewModel(
-                    factory = UsuarioViewModelFactory(UsuarioRepository(db.usuarioDao()))
+                    factory = UsuarioViewModelFactory(
+                        UsuarioRepository(db.usuarioDao())
+                    )
                 )
-                var seccion by remember { mutableStateOf(Seccion.RESTAURANTES) }
+
+                var pantalla by remember {
+                    mutableStateOf(PantallaAcceso.LOGIN)
+                }
+
+                var seccion by remember {
+                    mutableStateOf(Seccion.RESTAURANTES)
+                }
 
                 Scaffold(
                     modifier = Modifier.fillMaxSize(),
+
                     topBar = {
-                        TopAppBar(
-                            title = {
-                                Column(verticalArrangement = Arrangement.spacedBy(1.dp)) {
-                                    Text("Cocina Capital", style = MaterialTheme.typography.titleLarge)
-                                    Text(
-                                        "Descubre sabores y promociones",
-                                        style = MaterialTheme.typography.labelMedium,
-                                        color = MaterialTheme.colorScheme.onSurfaceVariant
-                                    )
+                        if (pantalla == PantallaAcceso.APP) {
+                            TopAppBar(
+                                title = {
+                                    Column(
+                                        verticalArrangement = Arrangement.spacedBy(1.dp)
+                                    ) {
+                                        Text(
+                                            "Cocina Capital",
+                                            style = MaterialTheme.typography.titleLarge
+                                        )
+                                        Text(
+                                            "Descubre sabores y promociones",
+                                            style = MaterialTheme.typography.labelMedium,
+                                            color = MaterialTheme.colorScheme.onSurfaceVariant
+                                        )
+                                    }
                                 }
-                            }
-                        )
-                    },
-                    bottomBar = {
-                        NavigationBar {
-                            NavigationBarItem(
-                                selected = seccion == Seccion.RESTAURANTES,
-                                onClick = { seccion = Seccion.RESTAURANTES },
-                                icon = { Icon(Icons.Filled.Restaurant, contentDescription = "Restaurantes") },
-                                label = { Text("Locales") }
-                            )
-                            NavigationBarItem(
-                                selected = seccion == Seccion.PLATOS,
-                                onClick = { seccion = Seccion.PLATOS },
-                                icon = { Icon(Icons.Filled.SetMeal, contentDescription = "Platos") },
-                                label = { Text("Platos") }
-                            )
-                            NavigationBarItem(
-                                selected = seccion == Seccion.PERFIL,
-                                onClick = { seccion = Seccion.PERFIL },
-                                icon = { Icon(Icons.Filled.AccountCircle, contentDescription = "Perfil") },
-                                label = { Text("Perfil") }
-                            )
-                            NavigationBarItem(
-                                selected = seccion == Seccion.RECURSOS,
-                                onClick = { seccion = Seccion.RECURSOS },
-                                icon = { Icon(Icons.Filled.LocationOn, contentDescription = "Recursos del dispositivo") },
-                                label = { Text("Recursos") }
                             )
                         }
+                    },
+
+                    bottomBar = {
+                        if (pantalla == PantallaAcceso.APP) {
+                            NavigationBar {
+
+                                NavigationBarItem(
+                                    selected = seccion == Seccion.RESTAURANTES,
+                                    onClick = {
+                                        seccion = Seccion.RESTAURANTES
+                                    },
+                                    icon = {
+                                        Icon(
+                                            Icons.Filled.Restaurant,
+                                            contentDescription = "Restaurantes"
+                                        )
+                                    },
+                                    label = { Text("Locales") }
+                                )
+
+                                NavigationBarItem(
+                                    selected = seccion == Seccion.PLATOS,
+                                    onClick = {
+                                        seccion = Seccion.PLATOS
+                                    },
+                                    icon = {
+                                        Icon(
+                                            Icons.Filled.SetMeal,
+                                            contentDescription = "Platos"
+                                        )
+                                    },
+                                    label = { Text("Platos") }
+                                )
+
+                                NavigationBarItem(
+                                    selected = seccion == Seccion.PERFIL,
+                                    onClick = {
+                                        seccion = Seccion.PERFIL
+                                    },
+                                    icon = {
+                                        Icon(
+                                            Icons.Filled.AccountCircle,
+                                            contentDescription = "Perfil"
+                                        )
+                                    },
+                                    label = { Text("Perfil") }
+                                )
+
+                                NavigationBarItem(
+                                    selected = seccion == Seccion.RECURSOS,
+                                    onClick = {
+                                        seccion = Seccion.RECURSOS
+                                    },
+                                    icon = {
+                                        Icon(
+                                            Icons.Filled.LocationOn,
+                                            contentDescription = "Recursos"
+                                        )
+                                    },
+                                    label = { Text("Recursos") }
+                                )
+                            }
+                        }
                     }
+
                 ) { padding ->
-                    Box(Modifier.fillMaxSize().padding(padding)) {
-                        when (seccion) {
-                            Seccion.RESTAURANTES -> RestaurantesScreen(restauranteVM)
-                            Seccion.PLATOS -> PlatoScreen(platoVM)
-                            Seccion.PERFIL -> PerfilScreen(usuarioVM)
-                            Seccion.RECURSOS -> RecursosScreen()
+
+                    Box(
+                        modifier = Modifier
+                            .fillMaxSize()
+                            .padding(padding)
+                    ) {
+
+                        when (pantalla) {
+
+                            PantallaAcceso.LOGIN -> {
+                                LoginScreen(
+                                    viewModel = usuarioVM,
+                                    onLoginExitoso = {
+                                        seccion = Seccion.RESTAURANTES
+                                        pantalla = PantallaAcceso.APP
+                                        usuarioVM.limpiarMensaje()
+                                    },
+                                    onIrARegistro = {
+                                        usuarioVM.limpiarMensaje()
+                                        pantalla = PantallaAcceso.REGISTRO
+                                    },
+                                    onIrARecuperar = {
+                                        usuarioVM.limpiarMensaje()
+                                        pantalla = PantallaAcceso.RECUPERAR
+                                    }
+                                )
+                            }
+
+                            PantallaAcceso.REGISTRO -> {
+                                RegistroScreen(
+                                    viewModel = usuarioVM,
+                                    onRegistroExitoso = {
+                                        pantalla = PantallaAcceso.LOGIN
+                                    },
+                                    onVolverLogin = {
+                                        pantalla = PantallaAcceso.LOGIN
+                                    }
+                                )
+                            }
+
+                            PantallaAcceso.RECUPERAR -> {
+                                RecuperarContrasenaScreen(
+                                    viewModel = usuarioVM,
+                                    onVolverLogin = {
+                                        pantalla = PantallaAcceso.LOGIN
+                                    }
+                                )
+                            }
+
+                            PantallaAcceso.APP -> {
+                                when (seccion) {
+
+                                    Seccion.RESTAURANTES ->
+                                        RestaurantesScreen(restauranteVM)
+
+                                    Seccion.PLATOS ->
+                                        PlatoScreen(platoVM)
+
+                                    Seccion.PERFIL ->
+                                        PerfilScreen(usuarioVM)
+
+                                    Seccion.RECURSOS ->
+                                        RecursosScreen()
+                                }
+                            }
                         }
                     }
                 }
@@ -139,26 +274,47 @@ class MainActivity : ComponentActivity() {
 
 @Composable
 private fun RecursosScreen() {
+
     Column(
-        modifier = Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(16.dp),
+        modifier = Modifier
+            .fillMaxSize()
+            .verticalScroll(rememberScrollState())
+            .padding(16.dp),
         verticalArrangement = Arrangement.spacedBy(16.dp)
     ) {
-        Text("Recursos del dispositivo", style = MaterialTheme.typography.headlineMedium)
+
+        Text(
+            "Recursos del dispositivo",
+            style = MaterialTheme.typography.headlineMedium
+        )
+
         Text(
             "Funciones demostrativas del prototipo. Puedes probar los permisos y ver la respuesta del dispositivo.",
             style = MaterialTheme.typography.bodyLarge,
             color = MaterialTheme.colorScheme.onSurfaceVariant
         )
+
         Card(
             modifier = Modifier.fillMaxWidth(),
-            colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceContainerLow)
+            colors = CardDefaults.cardColors(
+                containerColor = MaterialTheme.colorScheme.surfaceContainerLow
+            )
         ) {
-            Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
-                Text("Ubicación y notificaciones", style = MaterialTheme.typography.titleLarge)
+            Column(
+                Modifier.padding(16.dp),
+                verticalArrangement = Arrangement.spacedBy(12.dp)
+            ) {
+                Text(
+                    "Ubicación y notificaciones",
+                    style = MaterialTheme.typography.titleLarge
+                )
+
                 HorizontalDivider()
+
                 RecursosNativos()
             }
         }
+
         Text(
             "Nota: la ubicación puede no estar disponible si el emulador no tiene una ubicación configurada. En el emulador, abre los controles extendidos y define una ubicación de prueba.",
             style = MaterialTheme.typography.bodyMedium,
