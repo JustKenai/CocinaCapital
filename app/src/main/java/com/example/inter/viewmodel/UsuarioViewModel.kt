@@ -1,4 +1,3 @@
-
 package com.example.inter.viewmodel
 
 import androidx.lifecycle.ViewModel
@@ -13,6 +12,8 @@ import kotlinx.coroutines.launch
 class UsuarioViewModel(
     private val repository: UsuarioRepository
 ) : ViewModel() {
+
+    private val emailRegex = Regex("^[A-Za-z0-9+_.-]+@[A-Za-z0-9.-]+\\.[A-Za-z]{2,}$")
 
     private val _usuarios = MutableStateFlow<List<Usuario>>(emptyList())
     val usuarios: StateFlow<List<Usuario>> = _usuarios.asStateFlow()
@@ -51,8 +52,7 @@ class UsuarioViewModel(
             nombreLimpio.isBlank() ->
                 _mensaje.value = "Ingresa el nombre."
 
-            !android.util.Patterns.EMAIL_ADDRESS
-                .matcher(correoLimpio).matches() ->
+            !emailRegex.matches(correoLimpio) ->
                 _mensaje.value = "Ingresa un correo válido."
 
             contrasena.length < 4 ->
@@ -121,8 +121,7 @@ class UsuarioViewModel(
         val correoLimpio = correo.trim()
 
         when {
-            !android.util.Patterns.EMAIL_ADDRESS
-                .matcher(correoLimpio).matches() ->
+            !emailRegex.matches(correoLimpio) ->
                 _mensaje.value = "Ingresa un correo válido."
 
             nuevaContrasena.length < 4 ->
@@ -164,8 +163,7 @@ class UsuarioViewModel(
             nombreLimpio.isBlank() ->
                 _mensaje.value = "Ingresa tu nombre."
 
-            !android.util.Patterns.EMAIL_ADDRESS
-                .matcher(correoLimpio).matches() ->
+            !emailRegex.matches(correoLimpio) ->
                 _mensaje.value = "Ingresa un correo válido."
 
             _usuarios.value.any {
